@@ -28,6 +28,7 @@ find_package(GTest REQUIRED)
 
 add_executable(mini_lsm
     src/main.cpp
+    src/key_value_store.cpp
 )
 
 target_include_directories(mini_lsm
@@ -43,6 +44,12 @@ target_compile_options(mini_lsm PRIVATE
 
 add_executable(mini_lsm_tests
     tests/test_main.cpp
+    tests/test_key_value_store.cpp
+    src/key_value_store.cpp
+)
+target_include_directories(mini_lsm_tests
+    PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
 )
 
 target_link_libraries(mini_lsm_tests
