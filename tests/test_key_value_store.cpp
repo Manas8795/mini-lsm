@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
-
+#include <filesystem>
+#include "mini_lsm/write_ahead_log.hpp"
 #include "mini_lsm/key_value_store.hpp"
 
 using mini_lsm::KeyValueStore;
@@ -64,4 +65,36 @@ TEST(KeyValueStoreTest, EmptyValue) {
 
     EXPECT_TRUE(store.get("name", value));
     EXPECT_EQ(value, "");
+}
+
+TEST(WriteAheadLogTest, AppendAndReplayRecords) {
+    const std::filesystem::path path =
+        std::filesystem::temp_directory_path() / "mini_lsm_test_wal.log";
+
+    std::filesystem::remove(path);
+
+    {
+        mini_lsm::WriteAheadLog wal(path);
+        wal.append_set("name", "Manas");
+        wal.append_set("city", "Chennai");
+        wal.append_delete("name");
+    }
+
+    mini_lsm::WriteAheadLog wal(path);
+    const auto records = wal.replay();
+
+    ASSERT_EQ(records.size(), 3);
+
+    EXPECT_EQ(records[0].operation, mini_lsm::Operation::SET);
+    EXPECT_EQ(records[0].key, "name");
+    EXPECT_EQ(records[0].value, "Manas");
+
+    EXPECT_EQ(records[1].operation, mini_lsm::Operation::SET);
+    EXPECT_EQ(records[1].key, "city");
+    EXPECT_EQ(records[1].value, "Chennai");
+
+    EXPECT_EQ(records[2].operation, mini_lsm::Operation::DELETE);
+    EXPECT_EQ(records[2].key, "name");
+
+    std::filesystem::remove(path);
 }

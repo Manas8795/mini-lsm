@@ -29,6 +29,7 @@ find_package(GTest REQUIRED)
 add_executable(mini_lsm
     src/main.cpp
     src/key_value_store.cpp
+    src/write_ahead_log.cpp
 )
 
 target_include_directories(mini_lsm
@@ -46,6 +47,7 @@ add_executable(mini_lsm_tests
     tests/test_main.cpp
     tests/test_key_value_store.cpp
     src/key_value_store.cpp
+    src/write_ahead_log.cpp
 )
 target_include_directories(mini_lsm_tests
     PRIVATE
