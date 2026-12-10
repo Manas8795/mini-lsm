@@ -7,7 +7,7 @@
 using namespace std;
 
 int main() {
-    mini_lsm::KeyValueStore db;
+    mini_lsm::KeyValueStore db("database.wal");
 
     string line;
     string command;
