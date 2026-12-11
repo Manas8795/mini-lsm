@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include <string>
@@ -27,6 +28,8 @@ namespace mini_lsm {
         void append_delete(const string& key);
 
         vector<LogRecord> replay() const;
+
+        void checkpoint();
 
     private:
         filesystem::path file_path;
